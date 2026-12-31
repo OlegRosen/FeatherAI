@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if((localStorage.getItem('featherbi:lang')||'en')==='he'){document.documentElement.lang='he';document.documentElement.dir='rtl';}}catch(e){}</script>
+<title>FeatherBI</title>
+<meta name="claude:search" content="A drop-a-file dashboard maker. Drop an Excel workbook or CSV files and it joins the tables into a star schema, then draws an interactive dashboard with filters, editable charts, running totals, year-on-year change, formulas, rule-based data repairs, the rows behind them and CSV export and a chat that answers questions. White with mint and deep green. A light alternative to Power BI, Tableau, Superset or a pivot table.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="landing">
+  <header class="top"><span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 3C11 3 5 8 5 16v1l-2 4 2 1 2-4c8 1 13-5 13-15ZM8 15c1-4 4-7 8-9-3 3-5 6-6 9Z"/></svg>FeatherBI</span><select class="lang" aria-label="Language / שפה"><option value="en">English</option><option value="he">עברית</option></select></header>
+  <main>
+    <section id="drop">
+      <div class="pitch">
+        <h1>Drop a spreadsheet, get a dashboard</h1>
+        <p>FeatherBI joins your sheets, repairs what it can prove is wrong and draws the charts.</p>
+        <div class="go"><input id="file" type="file" multiple accept=".xlsx,.xlsm,.csv,.tsv,.txt"><label class="btn big" for="file">Choose files</label></div>
+        <p id="dropmsg" aria-live="polite">or drop an Excel workbook or CSV files here</p>
+        <p id="err" role="alert" hidden></p>
+      </div>
+      <svg id="star" viewBox="0 0 520 400" aria-hidden="true"></svg>
+    </section>
+    <section id="how">
+      <div><h2>Sheets join up</h2><p>Matching ID columns become links. The busiest table sits in the middle with customers, products and dates around it: a star schema.</p></div>
+      <div><h2>Mistakes get repaired</h2><p>Swapped dates, numbers stored as text and one name spelled three ways are put right by fixed rules. You see each one, and can switch it off.</p></div>
+      <div><h2>Charts appear</h2><p>Click a bar to filter the rest, zoom in to follow one line, add year-on-year change or a formula, and export any table.</p></div>
+    </section>
+    <p class="fine">Your file is read inside this browser tab and is never uploaded. This browser remembers your charts, formulas and any filters you set, so dropping the same file again brings the dashboard back; the rows are not kept. If you use the chat, Claude receives your question, the field names with a few example values, and the small result tables it asks for.</p>
+  </main>
+</div>
+
+<div id="app" hidden>
+  <header class="bar">
+    <button id="home" class="logo" title="Open another file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 3C11 3 5 8 5 16v1l-2 4 2 1 2-4c8 1 13-5 13-15ZM8 15c1-4 4-7 8-9-3 3-5 6-6 9Z"/></svg><span>FeatherBI</span></button>
+    <nav role="tablist" id="tabs">
+      <button role="tab" data-tab="dash">Dashboard</button><button role="tab" data-tab="schema">Star schema</button><button role="tab" data-tab="rows">Rows</button><button role="tab" data-tab="fix">Repairs<i id="fixn" hidden></i></button>
+    </nav>
+    <select class="lang" aria-label="Language / שפה"><option value="en">English</option><option value="he">עברית</option></select><button id="ask" class="btn mint">Ask a question</button>
+  </header>
+  <div class="work">
+    <main>
+      <div class="title"><div><h1 id="name"></h1><p id="sub"></p></div>
+        <div class="tools"><button id="undo" class="icon" aria-label="Undo" title="Undo"><svg width="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4M3.500 8H12a4.500 4.500 0 0 1 0 9H8"/></svg></button><button id="calc" class="btn quiet">Formulas</button><button id="nums" class="btn quiet">Choose numbers</button><button id="add" class="btn">Add chart</button></div></div>
+      <p id="back" hidden>This is the dashboard you left last time. <button id="fresh" class="link">Start fresh</button></p>
+      <div id="filters"></div>
+      <section id="dash"><div id="kpis"></div><div id="tiles"></div></section>
+      <section id="schema" hidden></section>
+      <section id="rows" hidden></section>
+      <section id="fix" hidden></section>
+    </main>
+    <aside id="chat" hidden aria-label="Ask a question">
+      <div class="chead"><h2>Ask your data</h2><button id="chatx" class="icon" aria-label="Close chat">✕</button></div>
+      <div id="log" aria-live="polite"></div>
+      <form id="cform"><textarea id="q" rows="2" placeholder="Which products sell best in Germany?" aria-label="Your question"></textarea><button class="btn" id="send">Ask</button></form>
+    </aside>
+  </div>
+</div>
+
+<dialog id="dlg"></dialog>
+<dialog id="zoom" aria-labelledby="z-t"></dialog>
+<div id="tip" role="status" hidden></div>
+<script type="module">
+const L = (() => { try { return localStorage.getItem('featherbi:lang') || 'en'; } catch (e) { return 'en'; } })();
+for (const s of document.querySelectorAll('.lang')) { s.value = L; s.addEventListener('change', () => { try { localStorage.setItem('featherbi:lang', s.value); } catch (e) {} location.reload(); }); }
+import(L === 'he' ? './he/app.js' : './app.js');
+</script>
+</body>
+</html>
